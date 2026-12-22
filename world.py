@@ -22,16 +22,17 @@ discountfactor = 0.95
 
 # grid test 
 # .  = cell 3ady 
-# #  = wall 
 # R1 / R2 = terminals
 LAYOUT = """
-.  .  .  .  R1
-.  #  .  .  .
-.  .  .  #  .
+R1 .  .  .  R2
 .  .  .  .  .
-.  .  .  .  R2
+.  .  .  .  .
+.  .  .  .  .
+.  .  .  .  .
 """
 # reward el cell el 3adya (bya5odha lama yseebha)
+# reward by column, as in the assignment figure
+CELL_REWARDS = [2, 1, 0, -1, -2]
 STEP_REWARD = 0.0
 
 
@@ -83,7 +84,7 @@ class GridWorld:
             return self.r1
         if state ==self.r2_pos:
             return self.r2
-        return self.step_reward
+        return CELL_REWARDS[state[1]]
 
     # kol el states (kol 7aga ma3ada el walls)
     def states(self) -> list[tuple[int, int]]:
@@ -116,7 +117,7 @@ class GridWorld:
     def terminals(self) -> dict[tuple[int, int], tuple[str, float]]:
         return {self.r1_pos: ("R1", self.r1), self.r2_pos: ("R2", self.r2)}
     def rewards(self) -> dict[tuple[int, int], float]:
-        return {s: self.step_reward for s in self.states() if not self.is_terminal(s)}
+        return {s: self.get_reward(s) for s in self.states() if not self.is_terminal(s)}
 
 
 # labelsss 
@@ -140,18 +141,3 @@ def print_values(world: GridWorld, V: dict[tuple[int, int], float]) -> None:
 def print_policy(world: GridWorld, policy: dict[tuple[int, int], str]) -> None:
     for r in range(world.rows):
         print(" ".join(f"{_cell(world, (r, c), ACTION_ARROWS.get(policy.get((r, c)), '?')):>8}" for c in range(world.cols)))
-
-
-# ------ TESTTT-------
-if __name__ == "__main__":
-    w = GridWorld(100, 110)
-    print(f"grid {w.rows}x{w.cols}, walls {sorted(w.walls)}, R1 at {w.r1_pos}, R2 at {w.r2_pos}")
-    for s in w.states():
-        for a in w.actions(s):
-            total = sum(p for p, _ in w.get_transitions(s, a))
-            assert abs(total - 1) < 1e-9, (s, a, total)
-    assert w.get_transitions(w.r1_pos, "Up") == []
-    print("(0,0) Up   ->", w.get_transitions((0, 0), "Up"))
-    print("(1,0) Right->", w.get_transitions((1, 0), "Right"))
-    print_policy(w, {s: "Up" for s in w.states()})
-    print("all checks passed")

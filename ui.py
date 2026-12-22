@@ -65,7 +65,7 @@ class RLGrid(App):
         self.solve = solve
         self.rows, self.cols = rows , cols
         self.case_title = title
-        self.paused = False
+        self.paused = True
         self.episode = 0
         self.new_episode()
 
@@ -114,6 +114,10 @@ class RLGrid(App):
                     p1, p2 = self.pos_of("R1"), self.pos_of("R2")
                     yield Input(f"{p1[0]},{p1[1]}", placeholder="R1 row,col", id="p1")
                     yield Input(f"{p2[0]},{p2[1]}", placeholder="R2 row,col", id="p2")
+                with Horizontal(id="controls"):
+                    yield Button("START", id="start")
+                    yield Button("STEP", id="step")
+                    yield Button("RESET", id="reset")
                 yield Static(id="stats")
                 yield RichLog(id="log", markup=True)
         yield Footer()
@@ -163,6 +167,7 @@ class RLGrid(App):
             f"{status}\n\nepisode  {self.episode}\nposition {self.agent}\n"
             f"steps    {self.steps}\nreturn   {self.ret:.2f}"
         )
+        self.query_one("#start").label = "START" if self.paused else "PAUSE"
 
     # yebtedi  tani mn mkan random 
     def new_episode(self):
@@ -178,6 +183,13 @@ class RLGrid(App):
     def on_button_pressed(self, event: Button.Pressed):
         if event.button.id == "run":
             self.apply_numbers()
+        elif event.button.id == "start":
+            self.action_pause()
+        elif event.button.id == "step":
+            self.action_step()
+        elif event.button.id == "reset":
+            self.action_reset()
+        self.set_focus(None)
 
     # input = enter 
     def on_input_submitted(self, event: Input.Submitted):
